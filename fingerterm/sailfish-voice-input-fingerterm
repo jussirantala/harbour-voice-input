@@ -41,6 +41,8 @@ def strip(text):
     while BEGIN in text and END in text:
         a = text.index(BEGIN)
         b = text.index(END) + len(END)
+        if text[b:b + 1] == "\n":
+            b += 1
         text = text[:a] + text[b:]
     return text
 
