@@ -23,7 +23,7 @@ its D-Bus API (`org.mkiol.Speech`); this package only provides the buttons.
 
 - Keyboard: each layout asks Speech Note for its own language (EN/FI), preferring a Whisper model for that language (largest installed), then a multilingual Whisper model, then any other model. Live partial text is shown underlined (preedit) while you speak,
   then committed. A space is added before the text when needed.
-- Fingerterm: uses Speech Note's default language. Text is written to the terminal as if typed; a trailing full
+- Fingerterm: uses Speech Note's default language (same Whisper preference). Text is written to the terminal as if typed; a trailing full
   stop is dropped. Long-press the mic to cancel.
 - Fingerterm has no plugin API, so the package inserts a small `Loader`
   (between `BEGIN/END sailfish-voice-input` comments) into

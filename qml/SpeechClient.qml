@@ -29,7 +29,10 @@ Item {
     // language (larger first), then a multilingual Whisper model, then
     // whatever Speech Note uses for the language code.
     function pickModel(lang) {
-        if (lang === "") return ""
+        if (lang === "") {
+            try { lang = String(dbus.getProperty("DefaultSttLang") || "") } catch (e) { lang = "" }
+            if (lang === "") return ""
+        }
         var models
         try { models = dbus.getProperty("SttModels") } catch (e) { return lang }
         if (!models) return lang
