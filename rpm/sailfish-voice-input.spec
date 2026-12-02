@@ -1,7 +1,7 @@
 Name:       sailfish-voice-input
 Summary:    Voice typing for the Sailfish keyboard and Fingerterm (via Speech Note)
 Version:    0.1.0
-Release:    2
+Release:    3
 Group:      System/Libraries
 License:    BSD-3-Clause AND MIT
 BuildArch:  noarch
@@ -15,7 +15,7 @@ Recommends: harbour-dsnote
 %define layoutdir %{_datadir}/maliit/plugins/com/jolla/layouts
 
 %description
-Adds an "English (voice)" keyboard layout with a microphone key, and a
+Adds "English (voice)" and "Suomi (puhe)" keyboard layouts with a microphone key, and a
 microphone button to Fingerterm's built-in keyboard. Speech is recognised
 offline by Speech Note (harbour-dsnote) through its D-Bus API.
 
@@ -28,6 +28,8 @@ offline by Speech Note (harbour-dsnote) through its D-Bus API.
 rm -rf %{buildroot}
 install -D -m 644 keyboard/en_voice.qml %{buildroot}%{layoutdir}/en_voice.qml
 install -D -m 644 keyboard/layouts_en_voice.conf %{buildroot}%{layoutdir}/layouts_en_voice.conf
+install -D -m 644 keyboard/fi_voice.qml %{buildroot}%{layoutdir}/fi_voice.qml
+install -D -m 644 keyboard/layouts_fi_voice.conf %{buildroot}%{layoutdir}/layouts_fi_voice.conf
 install -D -m 644 keyboard/voice/MicKey.qml %{buildroot}%{layoutdir}/voice/MicKey.qml
 install -D -m 644 qml/SpeechClient.qml %{buildroot}%{layoutdir}/voice/SpeechClient.qml
 install -D -m 644 fingerterm/MicButton.qml %{buildroot}%{_datadir}/%{name}/fingerterm/MicButton.qml
@@ -50,6 +52,8 @@ fi
 %defattr(-,root,root,-)
 %{layoutdir}/en_voice.qml
 %{layoutdir}/layouts_en_voice.conf
+%{layoutdir}/fi_voice.qml
+%{layoutdir}/layouts_fi_voice.conf
 %{layoutdir}/voice
 %{_datadir}/%{name}
 %{_bindir}/sailfish-voice-input-fingerterm

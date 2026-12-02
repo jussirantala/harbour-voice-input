@@ -37,6 +37,8 @@ FunctionKey {
 
     SpeechClient {
         id: speech
+        // Layout language (EN, FI, ...) picks the Speech Note model.
+        lang: typeof languageCode !== "undefined" ? languageCode.toLowerCase() : ""
         onTextDecoded: micKey.commitText(text)
         onPartialChanged: MInputMethodQuick.sendPreedit(partial)
         onFinished: MInputMethodQuick.sendPreedit("")

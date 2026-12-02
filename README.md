@@ -2,8 +2,8 @@
 
 Adds voice typing to:
 
-- **the Sailfish keyboard**: an *English (voice)* layout with a microphone key
-  next to the comma key, and
+- **the Sailfish keyboard**: *English (voice)* and *Suomi (puhe)* layouts with a
+  microphone key next to the comma key, and
 - **Fingerterm**: a round microphone button above its built-in keyboard.
 
 Tap the mic to start, speak, tap again to stop. Speech is recognised **offline**
@@ -12,18 +12,18 @@ its D-Bus API (`org.mkiol.Speech`); this package only provides the buttons.
 
 ## Setup
 
-1. Install Speech Note (OpenRepos) and download an English speech-to-text
-   model in it (Whisper base/small for accuracy, Vosk for live text).
+1. Install Speech Note (OpenRepos) and download speech-to-text models for
+   English and/or Finnish in it (Whisper base/small for accuracy, Vosk for live text).
 2. Install this package: `devel-su pkcon install-local sailfish-voice-input-*.noarch.rpm`
-3. Settings > Text input > Keyboards: enable **English (voice)**.
+3. Settings > Text input > Keyboards: enable **English (voice)** and/or **Suomi (puhe)**.
    Restart the keyboard if it does not appear: `systemctl --user restart maliit-server`
 4. Reopen Fingerterm to get its mic button.
 
 ## Details
 
-- Keyboard: live partial text is shown underlined (preedit) while you speak,
+- Keyboard: each layout asks Speech Note for its own language (EN/FI). Live partial text is shown underlined (preedit) while you speak,
   then committed. A space is added before the text when needed.
-- Fingerterm: text is written to the terminal as if typed; a trailing full
+- Fingerterm: uses Speech Note's default language. Text is written to the terminal as if typed; a trailing full
   stop is dropped. Long-press the mic to cancel.
 - Fingerterm has no plugin API, so the package inserts a small `Loader`
   (between `BEGIN/END sailfish-voice-input` comments) into

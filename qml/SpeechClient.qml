@@ -35,8 +35,9 @@ Item {
                        function(t) {
                            starting = false
                            if (t < 0) {
-                               error = "Speech Note could not start listening. "
-                                     + "Open Speech Note and download an English model."
+                               error = "Speech Note could not start listening. Open Speech Note and "
+                                     + "download a speech-to-text model"
+                                     + (lang !== "" ? " for language '" + lang + "'." : ".")
                            } else {
                                task = t
                                lastTask = t
