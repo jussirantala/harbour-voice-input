@@ -1,7 +1,7 @@
 Name:       sailfish-voice-input
 Summary:    Voice typing for the Sailfish keyboard and Fingerterm (via Speech Note)
 Version:    0.1.0
-Release:    3
+Release:    4
 Group:      System/Libraries
 License:    BSD-3-Clause AND MIT
 BuildArch:  noarch

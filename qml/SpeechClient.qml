@@ -9,6 +9,7 @@ Item {
     // Speech Note's speech_mode_t: 0 automatic (until stopped), 2 single sentence
     property int mode: 0
     property string lang: ""          // "" = Speech Note's default STT model
+    property string model: ""         // model actually used (see pickModel)
     property int task: -1
     property int lastTask: -1
     property bool starting: false
@@ -24,13 +25,40 @@ Item {
         else start()
     }
 
+    // Pick the best installed model for "lang": a Whisper model for that
+    // language (larger first), then a multilingual Whisper model, then
+    // whatever Speech Note uses for the language code.
+    function pickModel(lang) {
+        if (lang === "") return ""
+        var models
+        try { models = dbus.getProperty("SttModels") } catch (e) { return lang }
+        if (!models) return lang
+        var sizes = ["large", "medium", "small", "base", "tiny"]
+        var best = "", bestRank = 1000
+        for (var id in models) {
+            var m = models[id]           // [id, name, ?, lang]
+            var name = String(m[1]).toLowerCase()
+            var mlang = String(m[3])
+            if (name.indexOf("whisper") < 0) continue
+            var rank
+            if (mlang === lang) rank = 0
+            else if (mlang === "auto") rank = 10
+            else continue
+            for (var i = 0; i < sizes.length; ++i)
+                if (name.indexOf(sizes[i]) >= 0) { rank += i; break }
+            if (rank < bestRank) { bestRank = rank; best = String(m[0]) }
+        }
+        return best !== "" ? best : lang
+    }
+
     function start() {
         error = ""
         partial = ""
         starting = true
+        model = pickModel(lang)
         dbus.typedCall("SttStartListen",
                        [{ "type": "i", "value": mode },
-                        { "type": "s", "value": lang },
+                        { "type": "s", "value": model },
                         { "type": "s", "value": "" }],
                        function(t) {
                            starting = false
