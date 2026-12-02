@@ -1,0 +1,77 @@
+#!/usr/bin/python3 -I
+"""Add or remove the microphone button in Fingerterm.
+
+Usage: sailfish-voice-input-fingerterm apply|revert|status
+
+Inserts a Loader (between marker comments) into /usr/share/fingerterm/Main.qml
+that loads MicButton.qml from this package. Must run as root. Already open
+Fingerterm windows keep the old UI until they are reopened.
+"""
+import os
+import sys
+
+MAIN = "/usr/share/fingerterm/Main.qml"
+BEGIN = "            // BEGIN sailfish-voice-input\n"
+END = "            // END sailfish-voice-input\n"
+BLOCK = BEGIN + """\
+            Loader {
+                z: 100
+                anchors.fill: parent
+                source: "file:///usr/share/sailfish-voice-input/fingerterm/MicButton.qml"
+            }
+""" + END
+ANCHOR = "            // area that handles gestures/select/scroll modes and vkb-keypresses\n"
+
+
+def read():
+    with open(MAIN, encoding="utf-8") as f:
+        return f.read()
+
+
+def write(text):
+    tmp = MAIN + ".voice-tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(text)
+    st = os.stat(MAIN)
+    os.chmod(tmp, st.st_mode & 0o7777)
+    os.replace(tmp, MAIN)
+
+
+def strip(text):
+    while BEGIN in text and END in text:
+        a = text.index(BEGIN)
+        b = text.index(END) + len(END)
+        text = text[:a] + text[b:]
+    return text
+
+
+def main():
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "status"
+    if not os.path.exists(MAIN):
+        print("Fingerterm not installed")
+        return 0
+    text = read()
+    applied = BEGIN in text
+    if cmd == "status":
+        print("applied" if applied else "not applied")
+        return 0
+    if cmd == "revert":
+        if applied:
+            write(strip(text))
+        print("Fingerterm mic button removed")
+        return 0
+    if cmd == "apply":
+        text = strip(text)
+        if ANCHOR not in text:
+            print("Fingerterm's Main.qml has changed; cannot add the mic button",
+                  file=sys.stderr)
+            return 1
+        write(text.replace(ANCHOR, BLOCK + "\n" + ANCHOR, 1))
+        print("Fingerterm mic button added (reopen Fingerterm to see it)")
+        return 0
+    print(__doc__, file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())
