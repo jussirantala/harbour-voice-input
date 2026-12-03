@@ -239,6 +239,13 @@ Item {
             }
         }
 
+        // Never listen in the background: stop and discard when Fingerterm is no longer
+        // the active app (home screen, another app, screen off).
+        Connections {
+            target: Qt.application
+            onStateChanged: if (Qt.application.state !== Qt.ApplicationActive) speech.cancel()
+        }
+
         Component.onDestruction: speech.cancel()
     }
 }

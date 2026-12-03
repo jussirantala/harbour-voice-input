@@ -56,7 +56,7 @@ for it (the largest installed), then a multilingual Whisper model, then any othe
 
 | Button | Action |
 |---|---|
-| Round mic | Tap to start, tap again to stop. The text is written to the terminal as if typed; a trailing full stop is dropped. Long-press to cancel. |
+| Round mic | Tap to start, tap again to stop. The text is written to the terminal as if typed; a trailing full stop is dropped. Long-press to cancel. Listening stops (and the speech is discarded) when Fingerterm goes to the background. |
 | Round arrow (left of the mic) | **Auto-send** on/off. When lit (green), Enter is pressed after each voice input. It is off each time Fingerterm starts. |
 | Square arrow (left of auto-send) | Presses Enter. Shown only when auto-send is off and the keyboard is hidden. |
 
