@@ -4,7 +4,7 @@ Adds voice typing to:
 
 - **the Sailfish keyboard**: *English (voice)* and *Suomi (puhe)* layouts with a
   microphone key next to the comma key, and
-- **Fingerterm**: a round microphone button above its built-in keyboard.
+- **Fingerterm**: a round microphone button above its built-in keyboard (in the bottom right corner when the keyboard is hidden).
 
 Tap the mic to start, speak, tap again to stop. Speech is recognised **offline**
 by [Speech Note](https://github.com/mkiol/dsnote) (`harbour-dsnote`) through

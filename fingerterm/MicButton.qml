@@ -14,10 +14,12 @@ Item {
 
         anchors.right: parent.right
         anchors.rightMargin: vkb.horizontalMargin + 8
-        y: vkb.y - height - 12
+        // Always visible: above the keyboard when it is shown, otherwise (keyboard
+        // layout "off", or the terminal has no focus) in the bottom right corner.
+        y: vkb.visible ? vkb.y - height - 12
+                       : parent.height - height - vkb.bottomMargin - 12
         width: size
         height: size
-        visible: vkb.visible
 
         function typeText(text) {
             // Commands are usually spoken without a final full stop.
