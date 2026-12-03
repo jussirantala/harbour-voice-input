@@ -7,9 +7,12 @@ Offline voice typing for **Sailfish OS** (Jolla phones). It adds voice typing to
 - **Fingerterm**: round buttons for the microphone and for sending Enter after
   dictation, so a spoken command can run without touching the keyboard.
 
-<p align="center"><img src="screenshots/fingerterm-listening.jpg" width="320" alt="Fingerterm while listening: the red mic button, the green auto-send button and the Listening bubble"></p>
+<p align="center">
+<img src="screenshots/fingerterm-keyboard.jpg" width="300" alt="Fingerterm with the keyboard shown: the mic and auto-send buttons sit above the keyboard">
+<img src="screenshots/fingerterm-listening.jpg" width="300" alt="Fingerterm with the keyboard hidden: the buttons sit in the bottom right corner">
+</p>
 
-*Fingerterm while listening: red mic (listening), green auto-send (on) and the status bubble.*
+*Fingerterm: buttons above the keyboard (left) and in the bottom right corner when the keyboard is hidden (right). Red mic = listening, green arrow = auto-send on.*
 
 Tap the mic to start, speak, tap again to stop. Speech is recognised **offline**
 by [Speech Note](https://github.com/mkiol/dsnote) (`harbour-dsnote`) through
