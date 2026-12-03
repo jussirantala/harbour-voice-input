@@ -154,6 +154,59 @@ Item {
             }
         }
 
+        // Enter key, shown only when auto-send is off and the keyboard is hidden, so Enter
+        // can still be pressed without the on-screen keyboard. A rounded square (a keycap),
+        // to tell it apart from the round auto-send toggle.
+        Item {
+            id: enterButton
+            visible: !mic.autoSend && !vkb.visible
+            anchors { right: sendToggle.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
+            width: mic.size
+            height: mic.size
+
+            Rectangle {
+                anchors.fill: parent
+                radius: width * 0.2
+                color: enterArea.pressed ? "#606060" : "#303030"
+                border.color: "#505050"
+                border.width: 2
+                opacity: 0.9
+            }
+
+            Canvas {
+                anchors.centerIn: parent
+                width: parent.width * 0.5
+                height: parent.height * 0.4
+                onPaint: {
+                    var c = getContext("2d")
+                    c.reset()
+                    c.strokeStyle = "white"
+                    c.fillStyle = "white"
+                    c.lineWidth = Math.max(2, width * 0.1)
+                    c.lineCap = "round"
+                    c.lineJoin = "round"
+                    var w = width, h = height
+                    c.beginPath()
+                    c.moveTo(w * 0.95, 0)
+                    c.lineTo(w * 0.95, h * 0.85)
+                    c.lineTo(w * 0.2, h * 0.85)
+                    c.stroke()
+                    c.beginPath()
+                    c.moveTo(0, h * 0.85)
+                    c.lineTo(w * 0.32, h * 0.55)
+                    c.lineTo(w * 0.32, h * 1.0)
+                    c.closePath()
+                    c.fill()
+                }
+            }
+
+            MouseArea {
+                id: enterArea
+                anchors.fill: parent
+                onClicked: term.putString("\r")
+            }
+        }
+
         // Live text / errors, shown to the left of the buttons.
         Rectangle {
             id: bubble
@@ -162,7 +215,7 @@ Item {
                                      : (speech.starting ? "Starting…"
                                         : (speech.listening ? "Listening…" : "")))
             visible: text !== ""
-            anchors { right: sendToggle.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
+            anchors { right: enterButton.visible ? enterButton.left : sendToggle.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
             width: Math.min(bubbleText.implicitWidth + 24, window.width * 0.7)
             height: bubbleText.height + 16
             radius: 8

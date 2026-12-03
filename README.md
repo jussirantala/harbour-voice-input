@@ -30,6 +30,8 @@ Formerly called `sailfish-voice-input`; installing this package replaces the old
   stop is dropped. Long-press the mic to cancel.
   The round arrow button left of the mic toggles **auto-send**: when lit (green), Enter is pressed
   after each voice input. It is off each time Fingerterm starts.
+  With auto-send off and the keyboard hidden, a third button (a square Enter key) appears to the left
+  so Enter can still be pressed.
 - Fingerterm has no plugin API, so the package inserts a small `Loader`
   (between `BEGIN/END sailfish-voice-input` comments) into
   `/usr/share/fingerterm/Main.qml`. It is re-added after Fingerterm upgrades
