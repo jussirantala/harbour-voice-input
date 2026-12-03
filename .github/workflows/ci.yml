@@ -1,0 +1,92 @@
+# Checks the workflows and the Fingerterm patch script on every push and pull request.
+# On a v* tag (or by hand from the Actions tab) it also builds the RPM with the
+# Sailfish OS Platform SDK (Docker images by coderus) and, for a tag, creates
+# the GitHub release with the RPM attached.
+# Built against an older SDK so the package also installs on older Sailfish OS versions.
+name: CI
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+env:
+  SFOS_VERSION: 4.6.0.13
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    env:
+      ACTIONLINT_VERSION: 1.7.12
+      ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: actionlint
+        run: |
+          tarball="actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          curl -fsSLo "$RUNNER_TEMP/$tarball" \
+            "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/$tarball"
+          echo "$ACTIONLINT_SHA256  $RUNNER_TEMP/$tarball" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$tarball" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" -color
+
+      - name: Python syntax check of the Fingerterm patch script
+        run: python3 -m py_compile fingerterm/harbour-voice-input-fingerterm
+
+  rpm:
+    needs: lint
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [aarch64]   # noarch package: one build works on every device
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build
+        run: |
+          mkdir -p output
+          docker run --rm --privileged -v "$PWD:/share" \
+            "coderus/sailfishos-platform-sdk-${{ matrix.arch }}:$SFOS_VERSION" \
+            /bin/bash -c "set -e; mkdir -p ~/build; cp -a /share/. ~/build/; cd ~/build;
+                          mb2 -t SailfishOS-$SFOS_VERSION-${{ matrix.arch }} build;
+                          sudo cp RPMS/*.rpm /share/output/"
+          ls -l output
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rpm
+          path: output/*.rpm
+
+      - name: Check that the tag matches the spec version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          version=$(sed -n 's/^Version:[[:space:]]*//p' rpm/harbour-voice-input.spec)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match Version $version in rpm/harbour-voice-input.spec" >&2
+            exit 1
+          fi
+
+      - name: Create the release and attach the RPM
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+              --title "$GITHUB_REF_NAME" --generate-notes
+          fi
+          gh release upload "$GITHUB_REF_NAME" output/*.rpm --repo "$GITHUB_REPOSITORY" --clobber
