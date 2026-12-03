@@ -25,6 +25,8 @@ its D-Bus API (`org.mkiol.Speech`); this package only provides the buttons.
   then committed. A space is added before the text when needed.
 - Fingerterm: uses Speech Note's default language (same Whisper preference). Text is written to the terminal as if typed; a trailing full
   stop is dropped. Long-press the mic to cancel.
+  The round arrow button left of the mic toggles **auto-send**: when lit (green), Enter is pressed
+  after each voice input. It is off each time Fingerterm starts.
 - Fingerterm has no plugin API, so the package inserts a small `Loader`
   (between `BEGIN/END sailfish-voice-input` comments) into
   `/usr/share/fingerterm/Main.qml`. It is re-added after Fingerterm upgrades

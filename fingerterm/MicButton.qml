@@ -22,7 +22,21 @@ Item {
         function typeText(text) {
             // Commands are usually spoken without a final full stop.
             text = text.replace(/[.。]\s*$/, "")
-            if (text !== "") term.putString(text)
+            if (text === "") return
+            term.putString(text)
+            // Auto-send: press Enter after the text. It is sent a moment later, as a
+            // separate keypress, so programs that treat a burst of input as a paste
+            // still see it as Enter.
+            if (autoSend) enterTimer.restart()
+        }
+
+        // When on, Enter is pressed after each voice input.
+        property bool autoSend: false
+
+        Timer {
+            id: enterTimer
+            interval: 150
+            onTriggered: term.putString("\r")
         }
 
         SpeechClient {
@@ -83,7 +97,62 @@ Item {
             onPressAndHold: speech.cancel()
         }
 
-        // Live text / errors, shown to the left of the button.
+        // Auto-send toggle, to the left of the mic: a "return" arrow. Lit when on.
+        Item {
+            id: sendToggle
+            anchors { right: parent.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
+            width: mic.size
+            height: mic.size
+
+            Rectangle {
+                anchors.fill: parent
+                radius: width / 2
+                color: mic.autoSend ? "#2a7a3a" : (sendArea.pressed ? "#606060" : "#303030")
+                border.color: mic.autoSend ? "#80e090" : "#505050"
+                border.width: 2
+                opacity: 0.9
+            }
+
+            Canvas {
+                id: arrow
+                anchors.centerIn: parent
+                width: parent.width * 0.5
+                height: parent.height * 0.4
+                onPaint: {
+                    var c = getContext("2d")
+                    c.reset()
+                    c.strokeStyle = mic.autoSend ? "white" : "#b0b0b0"
+                    c.fillStyle = c.strokeStyle
+                    c.lineWidth = Math.max(2, width * 0.1)
+                    c.lineCap = "round"
+                    c.lineJoin = "round"
+                    var w = width, h = height
+                    c.beginPath()               // down from the top right, then left
+                    c.moveTo(w * 0.95, 0)
+                    c.lineTo(w * 0.95, h * 0.85)
+                    c.lineTo(w * 0.2, h * 0.85)
+                    c.stroke()
+                    c.beginPath()               // arrow head pointing left
+                    c.moveTo(0, h * 0.85)
+                    c.lineTo(w * 0.32, h * 0.55)
+                    c.lineTo(w * 0.32, h * 1.0)
+                    c.closePath()
+                    c.fill()
+                }
+                Connections {
+                    target: mic
+                    onAutoSendChanged: arrow.requestPaint()
+                }
+            }
+
+            MouseArea {
+                id: sendArea
+                anchors.fill: parent
+                onClicked: mic.autoSend = !mic.autoSend
+            }
+        }
+
+        // Live text / errors, shown to the left of the buttons.
         Rectangle {
             id: bubble
             property string text: speech.error !== "" ? speech.error
@@ -91,7 +160,7 @@ Item {
                                      : (speech.starting ? "Starting…"
                                         : (speech.listening ? "Listening…" : "")))
             visible: text !== ""
-            anchors { right: parent.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
+            anchors { right: sendToggle.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
             width: Math.min(bubbleText.implicitWidth + 24, window.width * 0.7)
             height: bubbleText.height + 16
             radius: 8
