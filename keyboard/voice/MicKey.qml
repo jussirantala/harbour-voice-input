@@ -9,7 +9,11 @@ import "../.."
 FunctionKey {
     id: micKey
 
-    implicitWidth: punctuationKeyWidth
+    // Wider than the comma key: a function key draws its background inset by
+    // Theme.paddingMedium on both sides, which left no room around the icon.
+    implicitWidth: Math.max(punctuationKeyWidth, geometry.shiftKeyWidthPortrait)
+    icon.width: Theme.iconSizeSmall
+    icon.height: Theme.iconSizeSmall
     icon.source: "image://theme/icon-m-mic" + (speech.listening || speech.starting
                  ? "?" + Theme.highlightColor : "")
     background.color: speech.listening ? Theme.highlightBackgroundColor
