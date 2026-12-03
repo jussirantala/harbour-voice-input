@@ -1,7 +1,7 @@
 #!/usr/bin/python3 -I
 """Add or remove the microphone button in Fingerterm.
 
-Usage: sailfish-voice-input-fingerterm apply|revert|status
+Usage: harbour-voice-input-fingerterm apply|revert|status
 
 Inserts a Loader (between marker comments) into /usr/share/fingerterm/Main.qml
 that loads MicButton.qml from this package. Must run as root. Already open
@@ -17,7 +17,7 @@ BLOCK = BEGIN + """\
             Loader {
                 z: 100
                 anchors.fill: parent
-                source: "file:///usr/share/sailfish-voice-input/fingerterm/MicButton.qml"
+                source: "file:///usr/share/harbour-voice-input/fingerterm/MicButton.qml"
             }
 """ + END
 ANCHOR = "            // area that handles gestures/select/scroll modes and vkb-keypresses\n"

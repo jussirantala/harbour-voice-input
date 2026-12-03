@@ -1,12 +1,13 @@
-Name:       sailfish-voice-input
-Summary:    Voice typing for the Sailfish keyboard and Fingerterm (via Speech Note)
+Name:       harbour-voice-input
+Summary:    Voice input for Sailfish OS: voice typing for the keyboard and Fingerterm (via Speech Note)
 Version:    0.1.0
-Release:    5
+Release:    1
 Group:      System/Libraries
 License:    BSD-3-Clause AND MIT
 BuildArch:  noarch
-URL:        https://github.com/jussirantala/sailfish-voice-input
+URL:        https://github.com/jussirantala/harbour-voice-input
 Source0:    %{name}-%{version}.tar.gz
+Obsoletes:  sailfish-voice-input < 0.1.0-9
 Requires:   jolla-keyboard
 Requires:   nemo-qml-plugin-dbus-qt5
 Requires:   python3-base
@@ -34,19 +35,24 @@ install -D -m 644 keyboard/voice/MicKey.qml %{buildroot}%{layoutdir}/voice/MicKe
 install -D -m 644 qml/SpeechClient.qml %{buildroot}%{layoutdir}/voice/SpeechClient.qml
 install -D -m 644 fingerterm/MicButton.qml %{buildroot}%{_datadir}/%{name}/fingerterm/MicButton.qml
 install -D -m 644 qml/SpeechClient.qml %{buildroot}%{_datadir}/%{name}/fingerterm/SpeechClient.qml
-install -D -m 755 fingerterm/sailfish-voice-input-fingerterm %{buildroot}%{_bindir}/sailfish-voice-input-fingerterm
+install -D -m 755 fingerterm/harbour-voice-input-fingerterm %{buildroot}%{_bindir}/harbour-voice-input-fingerterm
 
 %post
-%{_bindir}/sailfish-voice-input-fingerterm apply || :
+%{_bindir}/harbour-voice-input-fingerterm apply || :
 
 %preun
 if [ $1 -eq 0 ]; then
-    %{_bindir}/sailfish-voice-input-fingerterm revert || :
+    %{_bindir}/harbour-voice-input-fingerterm revert || :
 fi
 
 # Re-add the button when Fingerterm is upgraded (the upgrade replaces Main.qml).
 %triggerin -- fingerterm
-%{_bindir}/sailfish-voice-input-fingerterm apply || :
+%{_bindir}/harbour-voice-input-fingerterm apply || :
+
+# Upgrading from the old sailfish-voice-input package: its %preun removes the Fingerterm
+# button after our %post added it, so add it again once the old package is gone.
+%triggerpostun -- sailfish-voice-input
+%{_bindir}/harbour-voice-input-fingerterm apply || :
 
 %files
 %defattr(-,root,root,-)
@@ -56,4 +62,4 @@ fi
 %{layoutdir}/layouts_fi_voice.conf
 %{layoutdir}/voice
 %{_datadir}/%{name}
-%{_bindir}/sailfish-voice-input-fingerterm
+%{_bindir}/harbour-voice-input-fingerterm

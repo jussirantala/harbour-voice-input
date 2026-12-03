@@ -1,6 +1,7 @@
-# Voice input for Sailfish OS
+# harbour-voice-input: voice input for Sailfish OS
 
-Adds voice typing to:
+Offline voice typing for **Sailfish OS** (Jolla phones). It adds voice typing to:
+
 
 - **the Sailfish keyboard**: *English (voice)* and *Suomi (puhe)* layouts with a
   microphone key next to the comma key, and
@@ -10,11 +11,13 @@ Tap the mic to start, speak, tap again to stop. Speech is recognised **offline**
 by [Speech Note](https://github.com/mkiol/dsnote) (`harbour-dsnote`) through
 its D-Bus API (`org.mkiol.Speech`); this package only provides the buttons.
 
+Formerly called `sailfish-voice-input`; installing this package replaces the old one.
+
 ## Setup
 
 1. Install Speech Note (OpenRepos) and download speech-to-text models for
    English and/or Finnish in it (Whisper base/small for accuracy, Vosk for live text).
-2. Install this package: `devel-su pkcon install-local sailfish-voice-input-*.noarch.rpm`
+2. Install this package: `devel-su pkcon install-local harbour-voice-input-*.noarch.rpm`
 3. Settings > Text input > Keyboards: enable **English (voice)** and/or **Suomi (puhe)**.
    Restart the keyboard if it does not appear: `systemctl --user restart maliit-server`
 4. Reopen Fingerterm to get its mic button.
@@ -31,7 +34,7 @@ its D-Bus API (`org.mkiol.Speech`); this package only provides the buttons.
   (between `BEGIN/END sailfish-voice-input` comments) into
   `/usr/share/fingerterm/Main.qml`. It is re-added after Fingerterm upgrades
   and removed on uninstall. Manual control:
-  `devel-su sailfish-voice-input-fingerterm apply|revert|status`
+  `devel-su harbour-voice-input-fingerterm apply|revert|status`
 
 ## License
 

@@ -1,5 +1,5 @@
 // Microphone button for Fingerterm, loaded from Fingerterm's Main.qml by a
-// small Loader that sailfish-voice-input inserts. Uses Fingerterm's ids
+// small Loader that harbour-voice-input inserts. Uses Fingerterm's ids
 // "vkb", "term" and "window" from the loading context.
 import QtQuick 2.0
 

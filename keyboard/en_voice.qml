@@ -25,7 +25,7 @@
  * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *
- * Modified by sailfish-voice-input: microphone key added to the bottom row.
+ * Modified by harbour-voice-input: microphone key added to the bottom row.
  */
 
 import QtQuick 2.0
