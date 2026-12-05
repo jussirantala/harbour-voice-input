@@ -1,6 +1,6 @@
 Name:       harbour-voice-input
 Summary:    Voice input for Sailfish OS: voice typing for the keyboard and Fingerterm (via Speech Note)
-Version:    0.1.0
+Version:    0.1.1
 Release:    1
 Group:      System/Libraries
 License:    BSD-3-Clause AND MIT
