@@ -16,6 +16,9 @@ Item {
     readonly property bool listening: task >= 0
     property string partial: ""
     property string error: ""
+    // Set to false by the owner whenever listening must not happen (app in the
+    // background, keyboard hidden). Listening stops and cannot be started.
+    property bool allowed: true
 
     signal textDecoded(string text)
     signal finished()
@@ -55,6 +58,8 @@ Item {
     }
 
     function start() {
+        if (!allowed)
+            return
         error = ""
         partial = ""
         starting = true
@@ -91,7 +96,19 @@ Item {
         if (task >= 0) {
             dbus.typedCall("Cancel", [{ "type": "i", "value": task }])
         }
+        // Forget the task, so text that Speech Note decodes after this point is
+        // dropped instead of being typed in once the app is already in the background.
+        lastTask = -1
         _end()
+    }
+
+    // Stop and discard: used when listening must not continue (the app went to the
+    // background, the keyboard was closed). Unlike stop(), no text is typed in.
+    function suspend(reason) {
+        if (task >= 0 || starting) {
+            console.log("voice-input: stopped listening (" + reason + ")")
+            cancel()
+        }
     }
 
     function _end() {
@@ -129,6 +146,17 @@ Item {
                 endTimer.restart()
             }
         }
+    }
+
+    // Backstop: even if the owner misses the signal that it went to the background,
+    // never keep the microphone open while listening is not allowed.
+    onAllowedChanged: if (!allowed) suspend("not allowed")
+
+    Timer {
+        interval: 1000
+        repeat: true
+        running: speech.task >= 0 || speech.starting
+        onTriggered: if (!speech.allowed) speech.suspend("not allowed")
     }
 
     Timer {

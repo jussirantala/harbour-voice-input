@@ -7,6 +7,10 @@ Item {
     id: root
     // The Loader sizes this item to the whole Fingerterm window.
 
+    // True only while Fingerterm is the app on screen: the home screen, another app
+    // and the screen going off all make the application state inactive.
+    readonly property bool foreground: Qt.application.state === Qt.ApplicationActive && visible
+
     Item {
         id: mic
 
@@ -43,7 +47,10 @@ Item {
 
         SpeechClient {
             id: speech
-            onTextDecoded: mic.typeText(text)
+            // Never listen in the background: the microphone is only open while
+            // Fingerterm is the active app and its window is shown.
+            allowed: root.foreground
+            onTextDecoded: if (root.foreground) mic.typeText(text)
         }
 
         Rectangle {
@@ -239,11 +246,15 @@ Item {
             }
         }
 
-        // Never listen in the background: stop and discard when Fingerterm is no longer
-        // the active app (home screen, another app, screen off).
-        Connections {
-            target: Qt.application
-            onStateChanged: if (Qt.application.state !== Qt.ApplicationActive) speech.cancel()
+        // Backstop in case the application state change is not delivered as a signal:
+        // while listening, check the state directly as well. The microphone must never
+        // stay open after Fingerterm leaves the screen.
+        Timer {
+            interval: 1000
+            repeat: true
+            running: speech.listening || speech.starting
+            onTriggered: if (Qt.application.state !== Qt.ApplicationActive || !root.visible)
+                             speech.suspend("Fingerterm is in the background")
         }
 
         Component.onDestruction: speech.cancel()

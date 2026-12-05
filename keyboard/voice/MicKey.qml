@@ -46,12 +46,22 @@ FunctionKey {
         onTextDecoded: micKey.commitText(text)
         onPartialChanged: MInputMethodQuick.sendPreedit(partial)
         onFinished: MInputMethodQuick.sendPreedit("")
+        // Only listen while the keyboard is on screen. Once it is gone there is no
+        // text field to type into, so anything still being recognised is discarded.
+        allowed: MInputMethodQuick.active
     }
 
-    // Stop listening when the keyboard goes away.
     Connections {
         target: MInputMethodQuick
-        onActiveChanged: if (!MInputMethodQuick.active) speech.stop()
+        onActiveChanged: if (!MInputMethodQuick.active) speech.suspend("the keyboard was closed")
+    }
+
+    // Backstop, in case the signal above is not delivered while listening.
+    Timer {
+        interval: 1000
+        repeat: true
+        running: speech.listening || speech.starting
+        onTriggered: if (!MInputMethodQuick.active) speech.suspend("the keyboard was closed")
     }
     Component.onDestruction: speech.cancel()
 
