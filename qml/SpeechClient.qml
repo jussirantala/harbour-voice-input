@@ -69,6 +69,13 @@ Item {
                         { "type": "s", "value": model },
                         { "type": "s", "value": "" }],
                        function(t) {
+                           if (!starting || !allowed) {
+                               // stop(), cancel() or suspend() came while the request was
+                               // in flight: do not open the microphone after all.
+                               if (t >= 0)
+                                   dbus.typedCall("Cancel", [{ "type": "i", "value": t }])
+                               return
+                           }
                            starting = false
                            if (t < 0) {
                                error = "Speech Note could not start listening. Open Speech Note and "

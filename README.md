@@ -28,7 +28,7 @@ Unofficial: not affiliated with Jolla or the Speech Note project.
    its page lists where to get it for Sailfish OS, e.g. OpenRepos) and download speech-to-text models for the languages you want (Whisper base or small
    for accuracy, Vosk for live text while you speak). Start Speech Note once so it can
    set itself up.
-2. **This package.** Download `harbour-voice-input-<version>.noarch.rpm` from the
+2. **This package.** Download `harbour-voice-input-<version>-<release>.noarch.rpm` from the
    [latest release](../../releases/latest) and install it on the phone:
 
    ```sh
@@ -93,7 +93,9 @@ devel-su harbour-voice-input-fingerterm apply|revert|status
 On the phone (needs `rpm-build`):
 
 ```sh
-git archive --format=tar.gz --prefix=harbour-voice-input-0.1.0/ -o ~/rpmbuild/SOURCES/harbour-voice-input-0.1.0.tar.gz HEAD
+v=$(sed -n 's/^Version:[[:space:]]*//p' rpm/harbour-voice-input.spec)
+mkdir -p ~/rpmbuild/SOURCES
+git archive --format=tar.gz --prefix=harbour-voice-input-$v/ -o ~/rpmbuild/SOURCES/harbour-voice-input-$v.tar.gz HEAD
 rpmbuild -bb \
   --define '__os_install_post /usr/lib/rpm/brp-compress' \
   --define 'debug_package %{nil}' rpm/harbour-voice-input.spec
