@@ -54,6 +54,7 @@ Item {
         }
 
         Rectangle {
+            id: micBackground
             anchors.fill: parent
             radius: width / 2
             color: speech.listening ? "#c03030" : (area.pressed ? "#606060" : "#303030")
@@ -66,7 +67,7 @@ Item {
                 loops: Animation.Infinite
                 NumberAnimation { to: 1.08; duration: 500 }
                 NumberAnimation { to: 1.0; duration: 500 }
-                onRunningChanged: if (!running) parent.scale = 1
+                onRunningChanged: if (!running) micBackground.scale = 1
             }
         }
 
